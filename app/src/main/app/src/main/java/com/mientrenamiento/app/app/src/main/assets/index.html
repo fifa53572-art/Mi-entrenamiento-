@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Mi Entrenamiento</title>
+<style>
+:root{--bg:#07111f;--panel:#101e31;--panel2:#152840;--line:#263d59;--txt:#f3f7fc;--muted:#a9bad0;--blue:#35b6ff;--green:#50d6a0;--yellow:#ffd166;--red:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#081321,#0c1b2e 60%,#07111f);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 18px;background:linear-gradient(120deg,#0c2844,#102039);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:26px;letter-spacing:.4px}header p{margin:6px 0 0;color:var(--muted)}
+main{max-width:850px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 8px 24px #0002}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:12px;border-radius:12px;text-align:center}.stat strong{display:block;font-size:23px;color:var(--blue)}.stat span{font-size:12px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 2px;border-radius:10px;font-weight:700}.day.active{border-color:var(--blue);background:#123657}.day.done{box-shadow:inset 0 -4px var(--green)}
+.tag{display:inline-block;font-size:11px;color:var(--blue);border:1px solid #28648a;border-radius:20px;padding:3px 8px;margin-bottom:8px}
+.exercise{padding:12px 0;border-top:1px solid var(--line)}.exercise:first-of-type{border-top:0}.exercise-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.exercise small{color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}label{display:block;color:var(--muted);font-size:11px}input,textarea,select{width:100%;margin-top:4px;background:#081626;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;min-width:0}textarea{min-height:76px;resize:vertical}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:#061321;font-weight:800;font-size:14px}.secondary{background:#203650;color:var(--txt);border:1px solid var(--line)}.green{background:var(--green);color:#062017}.danger{background:#49242b;color:#ffdfe2;border:1px solid #82434b}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.check input{width:auto;margin:0;accent-color:var(--green)}
+.progress{height:9px;background:#081626;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:0}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}.history-item{padding:10px 0;border-top:1px solid var(--line)}.history-item:first-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 18px 24px}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>🏋️ MI ENTRENAMIENTO</h1><p>Registro semanal · Prioridad bíceps · Fuerza y técnica</p></header>
+<main>
+<section class="card wide">
+<h2>📊 Mi progreso</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>Días entrenados</span></div>
+<div class="stat"><strong id="week">0/7</strong><span>Esta semana</span></div>
+<div class="stat"><strong id="sets">0</strong><span>Series registradas</span></div>
+</div>
+<p class="muted" id="streak">Cada sesión cuenta. La recuperación también forma parte del progreso.</p>
+</section>
+<section class="card wide">
+<h2>📅 Calendario de entrenamiento</h2>
+<div class="days" id="days"></div>
+<p class="muted">Toca un día para registrar tu sesión. Los días completados quedan marcados en verde.</p>
+</section>
+<section class="card">
+<span class="tag" id="daytag">LUNES</span>
+<h2 id="workoutTitle">Pecho + hombros + tríceps</h2>
+<p class="muted" id="dayHint">Registra las series que completes. No entrenes con dolor.</p>
+<div id="exerciseList"></div>
+<div class="actions">
+<button class="green" id="saveDay">Guardar entrenamiento</button>
+<button class="secondary" id="clearDay">Limpiar registro</button>
+</div>
+<p class="muted">Escribe el peso realmente utilizado; no tienes que usar los 20 kg si no puedes controlar el movimiento.</p>
+</section>
+<section class="card">
+<h2>📝 Notas de la sesión</h2>
+<label>¿Cómo te sentiste hoy?</label>
+<textarea id="notes" placeholder="Ej.: buena técnica, descansé bien, tuve que bajar el peso..."></textarea>
+<div class="actions"><button class="secondary" id="saveNotes">Guardar notas</button></div>
+<h3 style="margin-top:18px">⏱️ Descanso entre series</h3>
+<div class="stats">
+<div class="stat"><strong id="timer">01:30</strong><span>Temporizador</span></div>
+<div class="stat"><button class="secondary" id="startTimer">Iniciar</button></div>
+<div class="stat"><button class="secondary" id="resetTimer">Reiniciar</button></div>
+</div>
+<p class="muted">Usa 60–120 s según el ejercicio y recupera más si aún te falta el aire o la técnica.</p>
+</section>
+<section class="card wide">
+<h2>📈 Historial</h2>
+<div id="history" class="muted">Todavía no hay sesiones guardadas.</div>
+<div class="actions">
+<button class="secondary" id="export">Exportar mis datos</button>
+<button class="danger" id="resetAll">Borrar todos los datos</button>
+</div>
+<p class="muted">Tus registros se guardan en este dispositivo y navegador. Exporta una copia si cambias de teléfono.</p>
+</section>
+<section class="card wide">
+<h2>🛡️ Reglas para entrenar con seguridad</h2>
+<ul class="muted">
+<li>Calienta 5–10 minutos y practica el movimiento sin peso.</li>
+<li>Deja 2–3 repeticiones posibles al terminar cada serie; no busques el fallo.</li>
+<li>Sube la dificultad poco a poco y solo si mantienes la técnica.</li>
+<li>Detente si aparece dolor, mareo o molestia inusual.</li>
+<li>A los 16 años, prioriza la supervisión de un adulto/entrenador, el sueño y los días de recuperación.</li>
+</ul>
+</section>
+</main>
+<footer>Mi Entrenamiento · Registro personal sin comparaciones de cuerpo</footer>
